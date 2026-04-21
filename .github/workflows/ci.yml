@@ -1,0 +1,19 @@
+name: CI
+
+on: [push]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: "service-mcp/package-lock.json"
+      - run: cd service-mcp && npm ci
+      - run: cd service-mcp && npm run typecheck
+      - run: cd service-mcp && npm run lint
+      - run: cd service-mcp && npm test
+      - run: docker build --target production -t clikalia-mcp-template .

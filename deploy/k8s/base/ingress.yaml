@@ -1,0 +1,39 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: my-service-mcp
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "310"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "310"
+spec:
+  tls:
+    - hosts:
+        - my-service-mcp.example.com
+      secretName: my-service-mcp-tls
+  rules:
+    - host: my-service-mcp.example.com
+      http:
+        paths:
+          - path: /mcp
+            pathType: Exact
+            backend:
+              service:
+                name: my-service-mcp
+                port:
+                  name: http
+          - path: /healthz
+            pathType: Exact
+            backend:
+              service:
+                name: my-service-mcp
+                port:
+                  name: http
+          - path: /readyz
+            pathType: Exact
+            backend:
+              service:
+                name: my-service-mcp
+                port:
+                  name: http

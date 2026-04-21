@@ -1,0 +1,33 @@
+{
+  "name": "my-service",
+  "display_name": "My Service",
+  "description": "TODO: one-line description of what this server enables Claude to do.",
+  "version": "0.1.0",
+  "category": "observability",
+  "transport": "streamable-http",
+  "source": {
+    "type": "remote",
+    "url_dev":  "https://my-service-mcp.dev.clikaliaes.com/mcp",
+    "url_prod": "https://my-service-mcp.clikaliaes.com/mcp",
+    "k8s_manifests": "deploy/k8s/",
+    "source_repo": "ClikaliaTech/clikalia-mcp-my-service"
+  },
+  "auth": {
+    "type": "oauth",
+    "description": "OAuth 2.0 via Microsoft Entra ID (Azure AD). Claude.ai authenticates through the server's proxy AS endpoints (/authorize, /token, /register).",
+    "doppler_project": "clikalia-mcp-my-service",
+    "doppler_config": "dev",
+    "vars": [
+      { "key": "AUTH_MODE",                  "description": "Set to 'oauth'",                                      "secret": false },
+      { "key": "PUBLIC_BASE_URL",             "description": "Public HTTPS base URL of this server",               "secret": false },
+      { "key": "TENANT_ID",                   "description": "Entra tenant ID",                                    "secret": true  },
+      { "key": "CLIENT_ID",                   "description": "Client ID of the resource app registration (mcp-*)", "secret": false },
+      { "key": "OAUTH_APP_ID_URI",            "description": "Identifier URI of the resource app registration",    "secret": false },
+      { "key": "OAUTH_CLIENT_APP_CLIENT_ID",  "description": "Client ID of the Claude OAuth app (mcp-*-claude)",  "secret": false },
+      { "key": "OAUTH_REQUIRED_SCOPES",       "description": "Scopes enforced on every request, e.g. access_as_user", "secret": false }
+    ]
+  },
+  "tools": [
+    "list_items"
+  ]
+}

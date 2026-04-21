@@ -1,0 +1,36 @@
+name: clikalia-mcp-REPLACE_ME-cicd-rc
+# TODO: rename this file and the workflow name to match your service.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      mcp:
+        type: boolean
+        description: "Build service-mcp image"
+        default: false
+        required: false
+
+jobs:
+  release-candidate-mcp:
+    if: ${{ inputs.mcp || github.event_name == 'push' }}
+    uses: clikaliatech/workflows-infra/.github/workflows/release-candidate.yml@master
+    with:
+      VERSION_PREFIX: my-service-mcp-rc
+      GITHUB_REF: ${{ github.ref }}
+
+  build-mcp:
+    needs: [release-candidate-mcp]
+    if: ${{ needs.release-candidate-mcp.outputs.version }}
+    uses: clikaliatech/workflows-infra/.github/workflows/build.yml@master
+    with:
+      VERSION: ${{ needs.release-candidate-mcp.outputs.version }}
+      DOCKERFILE: ./Dockerfile
+      GITHUB_REF: ${{ github.ref }}
+      TAGS: |
+        europe-west1-docker.pkg.dev/infra-359008/docker/my-service-mcp:${{ needs.release-candidate-mcp.outputs.version }}
+    secrets:
+      GCLOUD_API:   ${{ secrets.GCLOUD_API }}
+      PAT_TOKEN:    ${{ secrets.PAT_TOKEN }}
+      NPMRC_TOKEN:  ${{ secrets.NPMRC_TOKEN }}

@@ -1,0 +1,21 @@
+name: Release Please
+
+on:
+  push:
+    branches: [master]
+
+# release-please uses the built-in GITHUB_TOKEN to open/update release PRs
+# and push the changelog + version bump commits.
+# No extra secret required — GITHUB_TOKEN is always available.
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: google-github-actions/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          command: manifest

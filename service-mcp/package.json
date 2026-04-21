@@ -1,0 +1,35 @@
+{
+  "name": "my-service-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for MyService over stdio and Streamable HTTP",
+  "type": "module",
+  "scripts": {
+    "start":       "node dist/server-http.js",
+    "start:stdio": "node dist/server-stdio.js",
+    "start:http":  "node dist/server-http.js",
+    "dev":         "tsx watch server-http.ts",
+    "build":       "tsc",
+    "typecheck":   "tsc --noEmit",
+    "test":        "node --import tsx/esm --test 'tests/*.test.mjs'",
+    "lint":        "eslint src/ server*.ts"
+  },
+  "keywords": ["mcp", "clikalia"],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "express": "^5.1.0",
+    "jose": "^6.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.2.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,49 @@
+name: Notify MCP Hub
+
+# Fires in two situations:
+#
+#   1. After a successful RC build (workflow_run from cicd-rc.yml).
+#      This avoids dispatching placeholder template data to the hub
+#      when a new repo is first created from this template.
+#      The workflow name below must match the `name:` in cicd-rc.yml.
+#      TODO: update this name when you rename cicd-rc.yml.
+#
+#   2. When a production release is published (release-please tag).
+
+on:
+  workflow_run:
+    workflows: ["clikalia-mcp-my-service cicd-rc"]
+    types: [completed]
+    branches: [master]
+  release:
+    types: [published]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    # Only proceed if the RC build succeeded (or if this is a release event).
+    if: >
+      github.event_name == 'release' ||
+      github.event.workflow_run.conclusion == 'success'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get version
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            VERSION="${{ github.event.release.tag_name }}"
+            VERSION="${VERSION#*-v}"
+          else
+            VERSION=$(jq -r '.["service-mcp"]' .release-please-manifest.json)
+          fi
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+
+      - name: Dispatch to hub
+        run: |
+          gh workflow run sync-mcp-server.yml \
+            --repo ClikaliaTech/clikalia-mcp-hub \
+            -f server_repo=${{ github.repository }} \
+            -f server_version=${{ steps.version.outputs.version }}
+        env:
+          GH_TOKEN: ${{ secrets.MCP_HUB_DISPATCH_TOKEN }}

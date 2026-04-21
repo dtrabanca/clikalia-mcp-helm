@@ -1,0 +1,11 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-service-mcp
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+        - name: app
+          image: europe-west1-docker.pkg.dev/infra-359008/docker/my-service-mcp:dev

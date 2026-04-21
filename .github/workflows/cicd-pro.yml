@@ -1,0 +1,34 @@
+name: clikalia-mcp-REPLACE_ME-cicd-pro
+# TODO: rename this file and the workflow name to match your service.
+#
+# Triggered automatically when release-please merges a release PR and
+# publishes the GitHub release (which creates the version tag).
+# Builds the production Docker image and pushes it to GCR.
+
+on:
+  push:
+    tags:
+      - "my-service-mcp-v*"   # TODO: change prefix to match your service name
+  workflow_dispatch:
+    inputs:
+      mcp:
+        type: boolean
+        description: "Build service-mcp production image"
+        default: false
+        required: false
+
+jobs:
+  build-mcp:
+    if: ${{ inputs.mcp || github.event_name == 'push' }}
+    uses: clikaliatech/workflows-infra/.github/workflows/build.yml@master
+    with:
+      VERSION: ${{ github.ref_name }}
+      DOCKERFILE: ./Dockerfile
+      GITHUB_REF: ${{ github.ref }}
+      TAGS: |
+        europe-west1-docker.pkg.dev/infra-359008/docker/my-service-mcp:${{ github.ref_name }}
+        europe-west1-docker.pkg.dev/infra-359008/docker/my-service-mcp:latest
+    secrets:
+      GCLOUD_API:  ${{ secrets.GCLOUD_API }}
+      PAT_TOKEN:   ${{ secrets.PAT_TOKEN }}
+      NPMRC_TOKEN: ${{ secrets.NPMRC_TOKEN }}
